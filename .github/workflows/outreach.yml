@@ -1,0 +1,17 @@
+name: Black Star outreach sender
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 14 * * 1"
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Send queued outreach email
+        env:
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+        run: |
+          if [ -z "$SMTP_USER" ] || [ -z "$SMTP_PASS" ]; then echo "SMTP secrets not set yet"; exit 0; fi
+          python3 send_queue.py
